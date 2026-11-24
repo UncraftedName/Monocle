@@ -10,18 +10,17 @@ COMMENT: /;[^\r\n]*/
 instruction: jump_instruction | (IDENT operand_list?)
 
 // 1 or two operands
-operand_list: operand ("," operand)*
+?operand_list: operand ("," operand)*
 
 operand: memory
        | x87_register
-       | group
        | IDENT
        | NUMBER
 
 // e.g. DWORD PTR DS:[ECX*4+8]
-memory: size_directive* _DATA_SEGMENT* "[" (IDENT | expression) "]"
+memory: size_directive* _DATA_SEGMENT* "[" expression "]"
 
-!size_directive: SIZE_TYPE "PTR"i
+?size_directive: SIZE_TYPE "PTR"i
 
 SIZE_TYPE.2: "BYTE"i
            | "WORD"i
@@ -35,21 +34,16 @@ _DATA_SEGMENT: "DS:"i
 !jump_instruction: JUMP_TYPE ("SHORT"i | "NEAR"i | "FAR"i)? IDENT
 
 // JMP, JB, JAE, etc. longest is JECXZ
-?JUMP_TYPE.2: /[jJ][a-zA-Z]{,5}/
+JUMP_TYPE.2: /[jJ][a-zA-Z]{,5}/
 
-?group: "(" expression ")"
-
-expression: sum | product
-
-!sum.2: expression_part ("+" | "-") expression_part
-
-!product: expression_part "*" expression_part
-
-// things that can actually go into a sum/product expression
-?expression_part: IDENT | NUMBER | group | expression
+// check in reverse PEMDAS order, unpack parenthesis at the end
+?expression: sum
+?!sum: product | sum ("+" | "-") product
+?!product: expression_atom | product "*" expression_atom
+?expression_atom: IDENT | NUMBER | "(" expression ")"
 
 // e.g. 'ST(3)' or just 'ST'
-x87_register: "ST"i ("(" NUMBER* ")")*
+x87_register: "ST"i ("(" NUMBER* ")")?
 
 // registers, jump labels, instruction mnemonics
 IDENT: /[A-Za-z_.$?@][A-Za-z0-9_.$?@]*/
