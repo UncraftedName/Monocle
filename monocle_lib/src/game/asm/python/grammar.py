@@ -7,16 +7,18 @@ jump_label: IDENT ":"
 
 COMMENT: /;[^\r\n]*/
 
-instruction: (IDENT jump_target) | (IDENT operand_list?)
+instruction: jump_instruction | (IDENT operand_list?)
 
+// 1 or two operands
 operand_list: operand ("," operand)*
 
 operand: memory
-        | x87_register
-        | group
-        | IDENT
-        | NUMBER
+       | x87_register
+       | group
+       | IDENT
+       | NUMBER
 
+// e.g. DWORD PTR DS:[ECX*4+8]
 memory: size_directive* _DATA_SEGMENT* "[" (IDENT | expression) "]"
 
 !size_directive: SIZE_TYPE "PTR"i
@@ -29,7 +31,11 @@ SIZE_TYPE.2: "BYTE"i
 
 _DATA_SEGMENT: "DS:"i
 
-!jump_target: ("SHORT"i | "NEAR"i | "FAR"i) IDENT
+// easier to explicitly lay out the jump instructions
+!jump_instruction: JUMP_TYPE ("SHORT"i | "NEAR"i | "FAR"i)? IDENT
+
+// JMP, JB, JAE, etc. longest is JECXZ
+?JUMP_TYPE.2: /[jJ][a-zA-Z]{,5}/
 
 ?group: "(" expression ")"
 

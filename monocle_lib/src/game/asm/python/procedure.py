@@ -17,11 +17,19 @@ ENDP_RE = re.compile(
 
 
 @dataclass
+# instruction or jump label
+class X86Part:
+    raw: str
+    line_number: int
+    tree: ParseTree
+
+
+@dataclass
 class Procedure:
     name: str
     start_line: int
     end_line: int
-    body: list[tuple[str, int]]  # content & line number
+    body: list[X86Part]
 
 
 def find_procedures(source: str) -> list[Procedure]:
@@ -54,17 +62,18 @@ def find_procedures(source: str) -> list[Procedure]:
             procs.append(cur_proc)
             cur_proc = None
         elif cur_proc is not None:
-            cur_proc.body.append((line, i))
+            cur_proc.body.append(X86Part(raw=line, line_number=i, tree=None))
 
     return procs
 
 
 def parse_proc(proc: Procedure, print_each_line: bool) -> list[ParseTree]:
-    for s, line_num in proc.body:
+    for part in proc.body:
         try:
-            tree = grammar.parser.parse(s)
+            part.tree = grammar.parser.parse(part.raw)
             if print_each_line:
-                print(f"Tree for line '{s}':")
-                print(tree.pretty())
+                print(f"Tree for line '{part.raw}':")
+                print(part.tree.pretty())
         except LarkError as ex:
-            raise SyntaxError(f"Error on line {line_num}: with content '{s}': {str(ex)}") from ex
+            raise SyntaxError(
+                f"Error on line {part.line_number}: with content '{part.raw}': {str(ex)}") from ex
