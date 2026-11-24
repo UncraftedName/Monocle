@@ -1,7 +1,6 @@
 import argparse
 from pathlib import Path
 
-from tree_sitter import Parser
 import procedure
 
 
@@ -24,7 +23,10 @@ def main():
 
     for p in procs:
         print(f"Attempting to parse {p.name}...\n")
-        procedure.parse_proc(p, args.debug_tree)
+        procedure.parse_procedure(p, args.debug_tree)
+
+    if args.debug_tree:
+        return
 
 
 if __name__ == "__main__":

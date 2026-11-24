@@ -18,7 +18,7 @@ ENDP_RE = re.compile(
 
 @dataclass
 # instruction or jump label
-class X86Part:
+class X86Statement:
     raw: str
     line_number: int
     tree: ParseTree
@@ -29,7 +29,7 @@ class Procedure:
     name: str
     start_line: int
     end_line: int
-    body: list[X86Part]
+    body: list[X86Statement]
 
 
 def find_procedures(source: str) -> list[Procedure]:
@@ -62,12 +62,13 @@ def find_procedures(source: str) -> list[Procedure]:
             procs.append(cur_proc)
             cur_proc = None
         elif cur_proc is not None:
-            cur_proc.body.append(X86Part(raw=line, line_number=i, tree=None))
+            cur_proc.body.append(X86Statement(raw=line, line_number=i, tree=None))
 
     return procs
 
 
-def parse_proc(proc: Procedure, print_each_line: bool) -> list[ParseTree]:
+# populate the tree
+def parse_procedure(proc: Procedure, print_each_line: bool) -> list[ParseTree]:
     for part in proc.body:
         try:
             part.tree = grammar.parser.parse(part.raw)
