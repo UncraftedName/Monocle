@@ -1,0 +1,72 @@
+[
+    {
+        "name": "MonAsm_AngleMatrix",
+        "params": [
+            {"angles": "[ESP+4]"},
+            {"matrix": "[ESP+8]"}
+        ],
+        "return": null
+    },
+    {
+        "name": "MonAsm_AngleVectors",
+        "params": [
+            {"angles": "[ESP+10h]"},
+            {"f": "[ESP+Ah]"},
+            {"r": "[ESP+4]"},
+            {"u": "[ESP+8]"}
+        ],
+        "return": null
+    },
+    {
+        "name": "MonAsm_MatrixInverseTR",
+        "params": [
+            {"src": "[ESP+4]"},
+            {"dst": "[ESP+8]"}
+        ],
+        "return": null
+    },
+    {
+        "name": "MonAsmVector3DMultiply",
+        "params": [
+            {"src1": "[ESP+Ah]"},
+            {"src2": "[ESP+4]"},
+            {"dst": "[ESP+8]"}
+        ],
+        "return": null
+    },
+    {
+        "name": "MonAsm_MatrixMul",
+        "params": [
+            {"this": "ECX"},
+            {"vm": "[ESP+4]"},
+            {"out": "[ESP+8]"}
+        ],
+        "return": null
+    },
+    {
+        "name": "MonAsm_MatrixMulVector",
+        "params": [
+            {"this": "ECX"},
+            {"__return_storage_ptr__": "[ESP+8]"},
+            {"vVec": "[ESP+4]"}
+        ],
+        "return": "EAX"
+    },
+    {
+        "name": "MonAsm_PosAndNormToPlane",
+        "params": [
+            {"pos": "[ESP+Ah]"},
+            {"dir": "[ESP+8]"},
+            {"out": "[ESP+4]"}
+        ],
+        "return": null
+    },
+    {
+        "name": "MonAsm_PointBehindPlane",
+        "params": [
+            {"plane": "[ESP+8]"},
+            {"pt": "[ESP+4]"}
+        ],
+        "return": "AL"
+    }
+]

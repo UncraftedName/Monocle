@@ -1,0 +1,32 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "required": ["name", "params", "return"],
+        "properties": {
+            "name": {"type": "string"},
+            "return": {"anyOf": [{"$ref": "#/$defs/reg_or_mem"}, {"type": "null"}]},
+            "params": {
+                "$comment": "a list of where each parameter starts out left-to-right of the form {param_name: reg_or_mem}",
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": {"$ref": "#/$defs/reg_or_mem"},
+                    "minProperties": 1,
+                    "maxProperties": 1
+                }
+            }
+        }
+    },
+    "$defs": {
+        "reg_or_mem": {
+            "type": "string",
+            "anyOf": [
+                {"pattern": "^[a-zA-Z]+$"},
+                {"pattern": "^\\[[a-zA-Z]+(\\+([0-9]+|[0-9a-fA-F]+h))?\\]$"},
+                {"pattern": "^[sS][tT](\\([0-7]\\))?$"}
+            ]
+        }
+    }
+}
