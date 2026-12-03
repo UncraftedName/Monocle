@@ -208,6 +208,167 @@ TEST_CASE("Teleport queue move assignment")
         REQUIRE(*it == (int)(i * 69420));
 }
 
+/*
+* The purpose of these exact floating point tests is to ensure consistency for porting the relevant
+* functions to x64 or if I ever decide to rewrite them in C++.
+*/
+
+TEST_CASE("Verify floating point accuracy (v5135)")
+{
+    mon::PortalPair pp{
+        {10.f, 20.f, 30.f},
+        {40.f, 50.f, 60.f},
+        {70.f, 80.f, 90.f},
+        {100.f, 110.f, 120.f},
+        mon::PlacementOrder::ORANGE_OPEN_BLUE_NEW_LOCATION,
+        mon::GV_5135,
+    };
+
+    // check only blue values
+
+    CHECK(pp.blue.f.x == 0.492403895f);
+    CHECK(pp.blue.f.y == 0.586824059f);
+    CHECK(pp.blue.f.z == -0.642787576f);
+    CHECK(pp.blue.r.x == 0.0252013467f);
+    CHECK(pp.blue.r.y == -0.747828066f);
+    CHECK(pp.blue.r.z == -0.663414001f);
+    CHECK(pp.blue.u.x == 0.870001912f);
+    CHECK(pp.blue.u.y == -0.310468554f);
+    CHECK(pp.blue.u.z == 0.383022189f);
+    CHECK(pp.blue.plane.d == -2.62310719f);
+    CHECK(pp.blue.mat[0][0] == 0.492403895f);
+    CHECK(pp.blue.mat[0][1] == -0.0252013467f);
+    CHECK(pp.blue.mat[0][2] == 0.870001912f);
+    CHECK(pp.blue.mat[0][3] == 10.0000000f);
+    CHECK(pp.blue.mat[1][0] == 0.586824059f);
+    CHECK(pp.blue.mat[1][1] == 0.747828066f);
+    CHECK(pp.blue.mat[1][2] == -0.310468554f);
+    CHECK(pp.blue.mat[1][3] == 20.0000000f);
+    CHECK(pp.blue.mat[2][0] == -0.642787576f);
+    CHECK(pp.blue.mat[2][1] == 0.663414001f);
+    CHECK(pp.blue.mat[2][2] == 0.383022189f);
+    CHECK(pp.blue.mat[2][3] == 30.0000000f);
+
+    // check both tp matrices
+
+    CHECK(pp.b_to_o[0][0] == 0.829769492f);
+    CHECK(pp.b_to_o[0][1] == -0.473021626f);
+    CHECK(pp.b_to_o[0][2] == 0.296198040f);
+    CHECK(pp.b_to_o[0][3] == 62.2767982f);
+    CHECK(pp.b_to_o[1][0] == -0.0400088467f);
+    CHECK(pp.b_to_o[1][1] == -0.579769373f);
+    CHECK(pp.b_to_o[1][2] == -0.813797712f);
+    CHECK(pp.b_to_o[1][3] == 116.409409f);
+    CHECK(pp.b_to_o[2][0] == 0.556670427f);
+    CHECK(pp.b_to_o[2][1] == 0.663413882f);
+    CHECK(pp.b_to_o[2][2] == -0.499999940f);
+    CHECK(pp.b_to_o[2][3] == 86.1650162f);
+    CHECK(pp.b_to_o[3][0] == 0.f);
+    CHECK(pp.b_to_o[3][1] == 0.f);
+    CHECK(pp.b_to_o[3][2] == 0.f);
+    CHECK(pp.b_to_o[3][3] == 1.f);
+
+    CHECK(pp.o_to_b[0][0] == 0.829769492f);
+    CHECK(pp.o_to_b[0][1] == -0.0400088467f);
+    CHECK(pp.o_to_b[0][2] == 0.556670427f);
+    CHECK(pp.o_to_b[0][3] == -94.9834976f);
+    CHECK(pp.o_to_b[1][0] == -0.473021626f);
+    CHECK(pp.o_to_b[1][1] == -0.579769373f);
+    CHECK(pp.o_to_b[1][2] == 0.663413882f);
+    CHECK(pp.o_to_b[1][3] == 39.7858162f);
+    CHECK(pp.o_to_b[2][0] == 0.296198040f);
+    CHECK(pp.o_to_b[2][1] == -0.813797712f);
+    CHECK(pp.o_to_b[2][2] == -0.499999940f);
+    CHECK(pp.o_to_b[2][3] == 119.369949f);
+    CHECK(pp.o_to_b[3][0] == 0.f);
+    CHECK(pp.o_to_b[3][1] == 0.f);
+    CHECK(pp.o_to_b[3][2] == 0.f);
+    CHECK(pp.o_to_b[3][3] == 1.f);
+
+    mon::Vector tpPt = pp.Teleport(mon::Vector{130.f, 140.f, 150.f}, true);
+    CHECK(tpPt.x == 148.353516f);
+    CHECK(tpPt.y == -92.0291138f);
+    CHECK(tpPt.z == 176.410126f);
+}
+
+TEST_CASE("Verify floating point accuracy (v9862575)")
+{
+    mon::PortalPair pp{
+        {10.f, 20.f, 30.f},
+        {40.f, 50.f, 60.f},
+        {70.f, 80.f, 90.f},
+        {100.f, 110.f, 120.f},
+        mon::PlacementOrder::ORANGE_OPEN_BLUE_NEW_LOCATION,
+        mon::GV_9862575,
+    };
+
+    // check only blue values
+
+    CHECK(pp.blue.f.x == 0.492403895f);
+    CHECK(pp.blue.f.y == 0.586824059f);
+    CHECK(pp.blue.f.z == -0.642787576f);
+    CHECK(pp.blue.r.x == 0.025201321f);
+    CHECK(pp.blue.r.y == -0.747828066f);
+    CHECK(pp.blue.r.z == -0.663414001f);
+    CHECK(pp.blue.u.x == 0.870001912f);
+    CHECK(pp.blue.u.y == -0.310468525f);
+    CHECK(pp.blue.u.z == 0.383022189f);
+    CHECK(pp.blue.plane.d == -2.62310791f);
+    CHECK(pp.blue.mat[0][0] == 0.492403895f);
+    CHECK(pp.blue.mat[0][1] == -0.02520135f);
+    CHECK(pp.blue.mat[0][2] == 0.870001912f);
+    CHECK(pp.blue.mat[0][3] == 10.0000000f);
+    CHECK(pp.blue.mat[1][0] == 0.586824059f);
+    CHECK(pp.blue.mat[1][1] == 0.747828066f);
+    CHECK(pp.blue.mat[1][2] == -0.310468525f);
+    CHECK(pp.blue.mat[1][3] == 20.0000000f);
+    CHECK(pp.blue.mat[2][0] == -0.642787576f);
+    CHECK(pp.blue.mat[2][1] == 0.663414001f);
+    CHECK(pp.blue.mat[2][2] == 0.383022189f);
+    CHECK(pp.blue.mat[2][3] == 30.0000000f);
+
+    // check both tp matrices
+
+    CHECK(pp.b_to_o[0][0] == 0.829769433f);
+    CHECK(pp.b_to_o[0][1] == -0.473021567f);
+    CHECK(pp.b_to_o[0][2] == 0.29619801f);
+    CHECK(pp.b_to_o[0][3] == 62.2767982f);
+    CHECK(pp.b_to_o[1][0] == -0.040008843f);
+    CHECK(pp.b_to_o[1][1] == -0.579769373f);
+    CHECK(pp.b_to_o[1][2] == -0.813797712f);
+    CHECK(pp.b_to_o[1][3] == 116.409409f);
+    CHECK(pp.b_to_o[2][0] == 0.556670427f);
+    CHECK(pp.b_to_o[2][1] == 0.663413942f);
+    CHECK(pp.b_to_o[2][2] == -0.49999997f);
+    CHECK(pp.b_to_o[2][3] == 86.1650162f);
+    CHECK(pp.b_to_o[3][0] == 0.f);
+    CHECK(pp.b_to_o[3][1] == 0.f);
+    CHECK(pp.b_to_o[3][2] == 0.f);
+    CHECK(pp.b_to_o[3][3] == 1.f);
+
+    CHECK(pp.o_to_b[0][0] == 0.829769433f);
+    CHECK(pp.o_to_b[0][1] == -0.040008843f);
+    CHECK(pp.o_to_b[0][2] == 0.556670427f);
+    CHECK(pp.o_to_b[0][3] == -94.98348999f);
+    CHECK(pp.o_to_b[1][0] == -0.473021567f);
+    CHECK(pp.o_to_b[1][1] == -0.579769373f);
+    CHECK(pp.o_to_b[1][2] == 0.663413942f);
+    CHECK(pp.o_to_b[1][3] == 39.785800934f);
+    CHECK(pp.o_to_b[2][0] == 0.29619801f);
+    CHECK(pp.o_to_b[2][1] == -0.813797712f);
+    CHECK(pp.o_to_b[2][2] == -0.49999997f);
+    CHECK(pp.o_to_b[2][3] == 119.369949f);
+    CHECK(pp.o_to_b[3][0] == 0.f);
+    CHECK(pp.o_to_b[3][1] == 0.f);
+    CHECK(pp.o_to_b[3][2] == 0.f);
+    CHECK(pp.o_to_b[3][3] == 1.f);
+
+    mon::Vector tpPt = pp.Teleport(mon::Vector{130.f, 140.f, 150.f}, true);
+    CHECK(tpPt.x == 148.353500366f);
+    CHECK(tpPt.y == -92.029098511f);
+    CHECK(tpPt.z == 176.410140991f);
+}
+
 TEST_CASE("ShouldTeleport (no portal hole check)")
 {
     REPEAT_TEST(1000);
