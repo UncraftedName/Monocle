@@ -26,8 +26,7 @@ that can reproduce the conditions needed to check if a VAG is possible on a spec
 set of portals. To do this, some math functions had to be replicated in assembly.
 You provide the portal positions, angles, which portal was placed first, etc. and the
 program will determine if a VAG is possible. There is currently no plan to make
-a CLI for this project - I plan on porting it to a more useful format in the future.
-See the test scripts for examples.
+a CLI for this project but the library is embedded in [SPT](https://github.com/OutOfBoundsOffice/SourcePauseTool/pull/450).
 
 ### Image creation
 
@@ -77,5 +76,11 @@ This behaves as if the exit portal did 2 teleports.
 
 ## Building
 
-I'm using CMake with vs2022. When opening the project with visual studio, the
-CMakeSettings.json file should automatically setup 32-bit configurations.
+I'm using CMake with vs2026. When opening the project with visual studio, the
+CMakeSettings.json file should automatically setup 32-bit and 64-bit configurations.
+The 64-bit assembly should behave exactly the same as the 32-bit version, though
+it required many changes to be compatible with the x64 ABI.
+
+The main output of this project is `monocle_lib` and the tests that come with it.
+One of the tests allows you to connect to SPT via IPC and try various portals
+that way, see the code for instructions.
