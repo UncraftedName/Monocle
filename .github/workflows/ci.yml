@@ -2,24 +2,28 @@ name: CI
 
 on:
   push:
+    branches: [master]
   pull_request:
+    branches: [master]
 
 jobs:
   build-and-test:
     runs-on: windows-2025-vs2026
 
     strategy:
+      fail-fast: false
       matrix:
+        arch: [x86, x64]
         config: [Debug, Release]
 
     steps:
       - uses: actions/checkout@v4
 
       - name: Configure
-        run: cmake --preset base
+        run: cmake --preset ${{ matrix.arch }}
 
       - name: Build
-        run: cmake --build --preset ${{ matrix.config }}
+        run: cmake --build --preset "${{ matrix.arch }} ${{ matrix.config }}"
 
       - name: Test
-        run: ctest --test-dir out/build/base -C ${{ matrix.config }} -V --no-tests=error
+        run: ctest --test-dir out/build/${{ matrix.arch }} -C ${{ matrix.config }} -V --no-tests=error

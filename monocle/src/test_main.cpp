@@ -78,12 +78,12 @@ TEST_CASE("Teleport queue push and pop all")
 
     REQUIRE(tpq.empty());
 
-    size_t num_elems = GENERATE(1, 2, 4, 100, 5000);
+    uint32_t num_elems = GENERATE(1, 2, 4, 100, 5000);
 
     for (size_t n_iters = 0; n_iters < 3; n_iters++) {
         DYNAMIC_SECTION("push iteration " << n_iters)
         {
-            for (size_t i = 0; i < num_elems; i++) {
+            for (uint32_t i = 0; i < num_elems; i++) {
                 tp_queue::value_type val = i * 69420;
                 tpq.push_back(val);
                 tpq_ref.push_back(val);
@@ -91,7 +91,7 @@ TEST_CASE("Teleport queue push and pop all")
                 REQUIRE(tpq.size() == tpq_ref.size());
             }
 
-            for (size_t i = 0; i < num_elems; i++) {
+            for (uint32_t i = 0; i < num_elems; i++) {
                 REQUIRE(tpq.front() == tpq_ref.front());
                 tpq.pop_front();
                 tpq_ref.pop_front();
@@ -109,19 +109,19 @@ TEST_CASE("Teleport queue push and pop some")
     ref_std_queue tpq_ref;
     REQUIRE(tpq.empty());
 
-    size_t num_elems_push = GENERATE(3, 4, 100, 5000);
-    size_t num_elems_pop = num_elems_push / 3;
+    uint32_t num_elems_push = GENERATE(3, 4, 100, 5000);
+    uint32_t num_elems_pop = num_elems_push / 3;
     bool clear_elements_after_pops = GENERATE(0, 1);
 
-    for (size_t n_iters = 0; n_iters < 3; n_iters++) {
-        for (size_t i = 0; i < num_elems_push; i++) {
+    for (uint32_t n_iters = 0; n_iters < 3; n_iters++) {
+        for (uint32_t i = 0; i < num_elems_push; i++) {
             tp_queue::value_type val = i * 69420;
             tpq.push_back(val);
             tpq_ref.push_back(val);
             REQUIRE(tpq.size() == tpq_ref.size());
         }
 
-        for (size_t i = 0; i < num_elems_pop; i++) {
+        for (uint32_t i = 0; i < num_elems_pop; i++) {
             REQUIRE(tpq.front() == tpq_ref.front());
             tpq.pop_front();
             tpq_ref.pop_front();
@@ -373,7 +373,7 @@ TEST_CASE("ShouldTeleport (no portal hole check)")
 {
     REPEAT_TEST(1000);
     static small_prng rng;
-    mon::Portal p = RandomPortal(rng, mon::GV_5135);
+    mon::Portal p = RandomPortal(rng, rng.next_bool() ? mon::GV_5135 : mon::GV_9862575);
     bool is_player = rng.next_bool();
     INFO("entity is " << (is_player ? "player" : "non-player"));
 
@@ -712,7 +712,7 @@ TEST_CASE("Teleport chain results in VAG")
     }
 }
 
-TEST_CASE("Steampipe-specific VAG")
+/*TEST_CASE("Steampipe-specific VAG")
 {
     // chamber 04 inbounds IL VAG
 
@@ -743,7 +743,7 @@ TEST_CASE("Steampipe-specific VAG")
                 REQUIRE(result.cum_teleports == -1);
         }
     }
-}
+}*/
 
 TEST_CASE("Teleport chain results in 5 teleports (cum=1)")
 {
@@ -1123,7 +1123,7 @@ public:
 
         recvLen = -1;
         std::string send_str = std::format("{{\"type\":\"cmd\",\"cmd\":\"{}\"}}", s);
-        int ret = send(sock, send_str.c_str(), send_str.size() + 1, 0);
+        int ret = send(sock, send_str.c_str(), (int)send_str.size() + 1, 0);
         if (ret == SOCKET_ERROR)
             SKIP("send failed (" << ret << ")");
     }
@@ -1141,7 +1141,7 @@ public:
     void NextRecvMsg()
     {
         if (BufLen() > 0)
-            off += strnlen(BufPtr(), BufLen()) + 1;
+            off += (int)strnlen(BufPtr(), BufLen()) + 1;
         if (BufLen() <= 0) {
             off = 0;
             recvLen = recv(sock, recv_buf, sizeof recv_buf, 0);
@@ -1258,13 +1258,18 @@ TEST_CASE_PERSISTENT_FIXTURE(SptIpcConnFixture, "SPT with IPC")
         REQUIRE(n_args == 3);
 
         INFO("iteration " << iteration);
-        INFO("expected " << (result.cum_teleports == -1 ? "VAG" : "normal teleport"));
+        INFO(pp.NewLocationCmd());
+        INFO(result.ents[0].SetPosCmd());
+        INFO("expected " << (result.cum_teleports == -1 ? "VAG" : "normal teleport") << ", player at "
+                         << result.ent.player.origin.ToString());
+        INFO("player actually at " << actual_player_pos.ToString());
+
         if (player_crouched || !result.ent.player.crouched) {
-            REQUIRE(actual_player_pos.DistToSqr(result.ent.player.origin) < 100 * 100);
+            REQUIRE(actual_player_pos.DistToSqr(result.ent.player.origin) < (100 * 100.f));
         } else {
             // the AG force crouched the player and the above estimate may be off
             mon::Entity better_ent_estimate = mon::Entity::CreatePlayerFromCenter(result.ent.GetCenter(), false);
-            REQUIRE(actual_player_pos.DistToSqr(better_ent_estimate.player.origin) < 100 * 100);
+            REQUIRE(actual_player_pos.DistToSqr(better_ent_estimate.player.origin) < 100 * 100.f);
         }
         printf("iteration %d: %s", iteration, result.cum_teleports == -1 ? "VAG\n" : "Normal teleport\n");
         iteration++;

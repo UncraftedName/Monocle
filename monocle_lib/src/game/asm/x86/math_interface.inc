@@ -3,7 +3,7 @@
 .MODEL FLAT
 
 ; I'm not exactly an assembler pro, so I don't really understand the full reasons behind this, but
-; to link the mangled C++ names directly I have to:
+; to link the mangled C++ names in 32-bit directly I have to:
 ; - not specify a language (no 'OPTION LANGUAGE' and no '.model flat, C')
 ; - not use aliases (that causes MSVC to jump to zero-filled mememory instead of my function)
 ;

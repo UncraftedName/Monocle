@@ -62,6 +62,6 @@ public:
     template <typename Container>
     auto& next_elem(const Container& container)
     {
-        return container[next_int(0, container.size())];
+        return container[next_int(0, (uint32_t)container.size())];
     }
 };

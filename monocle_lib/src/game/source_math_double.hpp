@@ -29,13 +29,13 @@ struct VectorD {
         return x * v.x + y * v.y + z * v.z;
     }
 
-    constexpr double& operator[](int i)
+    constexpr double& operator[](size_t i)
     {
         MON_ASSERT(i >= 0 && i < 3);
         return ((double*)this)[i];
     }
 
-    constexpr double operator[](int i) const
+    constexpr double operator[](size_t i) const
     {
         MON_ASSERT(i >= 0 && i < 3);
         return ((double*)this)[i];
