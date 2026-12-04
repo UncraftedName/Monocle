@@ -20,4 +20,5 @@ enable_testing()
 
 add_subdirectory(monocle_lib)
 add_subdirectory(catch)
-add_subdirectory(monocle)
+add_subdirectory(monocle_test)
+add_subdirectory(personal)
