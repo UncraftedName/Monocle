@@ -1,0 +1,14 @@
+Vector STRUCT
+    x DWORD ?
+    y DWORD ?
+    z DWORD ?
+Vector ENDS
+
+VPlane STRUCT
+    n Vector <>
+    d DWORD ?
+VPlane ENDS
+
+EXTERN DEG2RAD_MUL_F:REAL4
+EXTERN NEG1_F:REAL4
+EXTERN SIGNMASK_16F:XMMWORD

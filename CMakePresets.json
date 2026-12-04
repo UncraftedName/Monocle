@@ -7,24 +7,44 @@
 	"configurePresets": [
 		{
 			"name": "base",
+			"hidden": true,
 			"generator": "Visual Studio 18 2026",
-			"architecture": "Win32",
 			"toolset": "v143",
 			"binaryDir": "${sourceDir}/out/build/${presetName}",
 			"cacheVariables": {
 				"CMAKE_CONFIGURATION_TYPES": "Debug;Release"
 			}
+		},
+		{
+			"name": "x86",
+			"inherits": "base",
+			"architecture": "Win32"
+		},
+		{
+			"name": "x64",
+			"inherits": "base",
+			"architecture": "x64"
 		}
 	],
 	"buildPresets": [
 		{
-			"name": "Debug",
-			"configurePreset": "base",
+			"name": "x86 Debug",
+			"configurePreset": "x86",
 			"configuration": "Debug"
 		},
 		{
-			"name": "Release",
-			"configurePreset": "base",
+			"name": "x86 Release",
+			"configurePreset": "x86",
+			"configuration": "Release"
+		},
+		{
+			"name": "x64 Debug",
+			"configurePreset": "x64",
+			"configuration": "Debug"
+		},
+		{
+			"name": "x64 Release",
+			"configurePreset": "x64",
 			"configuration": "Release"
 		}
 	]

@@ -80,17 +80,17 @@ static mon::QAngle RandomAng(small_prng& rng, PITCH_YAW_TYPE type, bool has_roll
 
 static void CreateOverlayPortalImage(const mon::TeleportChainParams& paramsTemplate,
                                      const char* file_name,
-                                     size_t y_res,
+                                     uint32_t y_res,
                                      bool rand_nudge = false)
 {
-    size_t x_res = (size_t)((double)y_res * mon::PORTAL_HALF_WIDTH / mon::PORTAL_HALF_HEIGHT);
+    uint32_t x_res = (uint32_t)((double)y_res * mon::PORTAL_HALF_WIDTH / mon::PORTAL_HALF_HEIGHT);
     struct pixel {
         uint8_t b, g, r, a;
     };
     std::vector<pixel> pixels{y_res * x_res};
     int n_threads = std::thread::hardware_concurrency();
     ctpl::thread_pool pool{n_threads ? n_threads : 4};
-    for (size_t y = 0; y < y_res; y++) {
+    for (uint32_t y = 0; y < y_res; y++) {
 
         pool.push([x_res, y_res, y, &paramsTemplate, &pixels, rand_nudge](int) -> void {
             small_prng rng{y};
@@ -104,7 +104,7 @@ static void CreateOverlayPortalImage(const mon::TeleportChainParams& paramsTempl
             float my = oy * (1 - 2 * ty);
             mon::Vector u_off = p.u * my;
 
-            for (size_t x = 0; x < x_res; x++) {
+            for (uint32_t x = 0; x < x_res; x++) {
                 float rx = rand_nudge ? rng.next_float(-.1f, .1f) : 0.f;
                 float ox = mon::PORTAL_HALF_WIDTH * (-1 + 1.f / x_res);
                 float tx = 1 - ((float)x + rx) / (x_res - 1);
@@ -257,7 +257,10 @@ static void FindComplexChain()
             continue;
         if (result.cum_teleports >= -1 && result.cum_teleports <= 1)
             continue;
-        printf("iteration %u, %u teleports, %d cum teleports\n", i, result.tp_dirs.size(), result.cum_teleports);
+        printf("iteration %u, %u teleports, %d cum teleports\n",
+               i,
+               (uint32_t)result.tp_dirs.size(),
+               result.cum_teleports);
         printf("%s\n", pp.NewLocationCmd().c_str());
         printf("%s\n", result.ent.SetPosCmd().c_str());
         printf("generating overlay image...\n");
@@ -405,7 +408,7 @@ static void FindFiniteChainThatGivesNFE()
         auto [nudged_ent, plane_dist] = ProjectEntityToPortalPlane(result.ent, pp.blue);
         if (!plane_dist.pt_was_behind_portal)
             continue;
-        printf("found chain of length %u on iteration %d\n", result.tp_dirs.size(), i);
+        printf("found chain of length %u on iteration %d\n", (uint32_t)result.tp_dirs.size(), i);
         printf("%s\n", pp.NewLocationCmd().c_str());
         printf("%s\n", mon::Entity::CreatePlayerFromCenter(result.ents[0].GetCenter(), true).SetPosCmd().c_str());
         break;

@@ -30,6 +30,9 @@ inline constexpr float PORTAL_HOLE_DEPTH = 500.f;
 // sets FPU flags to what the game uses, setup before using any monocle code
 class MonocleFloatingPointScope {
     unsigned int old_control;
+    // some things aren't allowed on x64: https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/controlfp-s?view=msvc-170
+    static constexpr unsigned int CONTROL_MASK =
+        (sizeof(void*) == 8) ? (_MCW_DN | _MCW_EM | _MCW_RC) : (_MCW_DN | _MCW_EM | _MCW_IC | _MCW_RC | _MCW_PC);
 
 public:
     MonocleFloatingPointScope()
@@ -37,15 +40,15 @@ public:
         // 0x9001f (default msvc settings) - mask all exceptions, near rounding, 53 bit mantissa precision, projective infinity
         unsigned int new_control =
             (_EM_INEXACT | _EM_UNDERFLOW | _EM_OVERFLOW | _EM_ZERODIVIDE | _EM_INVALID | _EM_DENORMAL) |
-            (_RC_NEAR | _PC_53 | _IC_PROJECTIVE);
-        errno_t err = _controlfp_s(&old_control, new_control, ~0u);
+            (_RC_NEAR | _PC_53 | _DN_SAVE | _IC_PROJECTIVE);
+        errno_t err = _controlfp_s(&old_control, new_control, CONTROL_MASK);
         (void)err;
         MON_ASSERT(!err);
     }
 
     ~MonocleFloatingPointScope()
     {
-        errno_t err = _controlfp_s(nullptr, old_control, ~0u);
+        errno_t err = _controlfp_s(nullptr, old_control, CONTROL_MASK);
         (void)err;
         MON_ASSERT(!err);
     }
@@ -97,13 +100,13 @@ struct Vector {
         return Vector{-x, -y, -z};
     }
 
-    float& operator[](int i)
+    float& operator[](size_t i)
     {
         MON_ASSERT(i >= 0 && i < 3);
         return ((float*)this)[i];
     }
 
-    float operator[](int i) const
+    float operator[](size_t i) const
     {
         MON_ASSERT(i >= 0 && i < 3);
         return ((float*)this)[i];
