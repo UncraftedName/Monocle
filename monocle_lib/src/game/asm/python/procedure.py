@@ -21,7 +21,7 @@ ENDP_RE = re.compile(
 class X86Statement:
     raw: str
     line_number: int
-    tree: ParseTree
+    tree: ParseTree  # created from uppercase string
 
 
 @dataclass
@@ -71,7 +71,7 @@ def find_procedures(source: str) -> list[Procedure]:
 def parse_procedure(proc: Procedure, print_each_line: bool) -> list[ParseTree]:
     for part in proc.body:
         try:
-            part.tree = grammar.parser.parse(part.raw)
+            part.tree = grammar.parser.parse(part.raw.upper())
             if print_each_line:
                 print(f"Tree for line '{part.raw}':")
                 print(part.tree.pretty())

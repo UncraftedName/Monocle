@@ -2,6 +2,7 @@ import argparse
 from pathlib import Path
 
 import procedure
+import x86_ir as ir
 
 
 def main():
@@ -22,11 +23,18 @@ def main():
     print()
 
     for p in procs:
-        print(f"Attempting to parse {p.name}...\n")
+        print(f"Parsing {p.name}...")
         procedure.parse_procedure(p, args.debug_tree)
 
     if args.debug_tree:
         return
+
+    print(f"Converting procedures to IR...\n")
+
+    for p in procs:
+        gen = ir.ProcIrGenerator()
+        for statement in p.body:
+            gen.convert_statement_to_ir(statement)
 
 
 if __name__ == "__main__":
