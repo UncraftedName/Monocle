@@ -712,7 +712,7 @@ TEST_CASE("Teleport chain results in VAG")
     }
 }
 
-/*TEST_CASE("Steampipe-specific VAG")
+TEST_CASE("Steampipe-specific VAG")
 {
     // chamber 04 inbounds IL VAG
 
@@ -743,7 +743,7 @@ TEST_CASE("Teleport chain results in VAG")
                 REQUIRE(result.cum_teleports == -1);
         }
     }
-}*/
+}
 
 TEST_CASE("Teleport chain results in 5 teleports (cum=1)")
 {
