@@ -163,7 +163,7 @@ struct QAngle {
         return x == o.x && y == o.y && z == o.z;
     }
 
-	MON_QANGLE_CLASS_EXTRA;
+    MON_QANGLE_CLASS_EXTRA;
 };
 
 struct matrix3x4_t {
@@ -189,7 +189,7 @@ struct matrix3x4_t {
 
     std::string DebugToString() const;
 
-	MON_MATRIX3X4_CLASS_EXTRA;
+    MON_MATRIX3X4_CLASS_EXTRA;
 };
 
 struct VMatrix {
@@ -225,7 +225,7 @@ struct VMatrix {
 
     std::string DebugToString() const;
 
-	MON_VMATRIX_CLASS_EXTRA;
+    MON_VMATRIX_CLASS_EXTRA;
 };
 
 struct VPlane {
@@ -247,7 +247,7 @@ struct VPlane {
 
     std::string ToString() const;
 
-	MON_VPLANE_CLASS_EXTRA;
+    MON_VPLANE_CLASS_EXTRA;
 };
 
 // g_DefaultViewVectors
@@ -306,7 +306,7 @@ struct Entity {
 
     std::string SetPosCmd() const;
 
-	MON_ENTITY_CLASS_EXTRA;
+    MON_ENTITY_CLASS_EXTRA;
 };
 
 struct plane_bits {
@@ -340,7 +340,7 @@ struct Portal {
     std::string NewLocationCmd(std::string_view portal_name, bool escape_quotes = false) const;
     std::string DebugToString(std::string_view portal_name) const;
 
-	MON_PORTAL_CLASS_EXTRA;
+    MON_PORTAL_CLASS_EXTRA;
 };
 
 /*
@@ -460,7 +460,7 @@ struct PortalPair {
     std::string NewLocationCmd(std::string_view delim = "\n", bool escape_quotes = false) const;
     std::string DebugToString() const;
 
-	MON_PORTAL_PAIR_CLASS_EXTRA;
+    MON_PORTAL_PAIR_CLASS_EXTRA;
 };
 
 enum PlaneSideResult {
