@@ -4,9 +4,6 @@
 #include MON_CFG_INCLUDE_EXTRA
 #endif
 
-#define MON_LIB_VERSION_MAJOR 2
-#define MON_LIB_VERSION_MINOR 0
-
 #ifndef MON_F_FMT
 #define MON_F_FMT "{:.9g}"
 #endif

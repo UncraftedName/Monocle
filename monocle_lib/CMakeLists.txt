@@ -14,6 +14,11 @@ target_compile_options(monocle_lib PRIVATE
 	$<$<COMPILE_LANGUAGE:C,CXX>:/W4;/wd4820>
 )
 
+target_compile_definitions(monocle_lib PUBLIC
+	MON_LIB_VERSION_MAJOR=${MON_LIB_VERSION_MAJOR}
+	MON_LIB_VERSION_MINOR=${MON_LIB_VERSION_MINOR}
+)
+
 target_include_directories(monocle_lib PUBLIC
 	src
 )
