@@ -36,6 +36,8 @@
 
 int main(int argc, char* argv[])
 {
+    printf("Monocle version: %d.%d\n\n", MON_LIB_VERSION_MAJOR, MON_LIB_VERSION_MINOR);
+
     mon::MonocleFloatingPointScope scope{};
     Catch::Session session;
     session.libIdentify();
