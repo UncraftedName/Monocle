@@ -17,6 +17,11 @@ class GraphvizFlowControlResult {
     // slice of all_queued_vals
     struct queue_chunk {
         size_t start, end;
+
+        size_t size() const
+        {
+            return end - start;
+        }
     };
 
     enum class PlaneSide : int {

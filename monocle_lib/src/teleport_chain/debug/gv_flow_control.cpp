@@ -173,8 +173,9 @@ std::ostream& operator<<(std::ostream& os, GraphvizFlowControlResult const& res)
         else
             os << cur_indent << "teleport_" << cq.teleport_parent_index << ":" << cq.port;
         os << " -- call_queued_" << i;
-        MON_ASSERT(cq.chunk.end - cq.chunk.start >= 2);
-        if (res.all_queued_vals[cq.chunk.end - 1] < 0 &&
+        // the chunk length is usually at least 2, but in chains with no teleports it'll be 1
+        MON_ASSERT(cq.chunk.size() >= 1);
+        if (cq.chunk.size() > 1 && res.all_queued_vals[cq.chunk.end - 1] < 0 &&
             (res.all_queued_vals[cq.chunk.end - 2] == TeleportChainInternalState::FUNC_TP_BLUE ||
              res.all_queued_vals[cq.chunk.end - 2] == TeleportChainInternalState::FUNC_TP_ORANGE)) {
             // end of queue is '...ON' or '...BN' means that a teleport was queued
